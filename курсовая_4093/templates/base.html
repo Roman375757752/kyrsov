@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>библиотека</title>
+</head>
+<body style="margin: 0; font-family: Arial, sans-serif; background: #f2f2f2; color: #222;">
+    {% set role_names = {
+        'admin': 'администратор',
+        'director': 'директор сети библиотек',
+        'staff': 'сотрудник',
+        'reader': 'читатель'
+    } %}
+    <div style="background: #fff; border-bottom: 1px solid #bbb; padding: 12px 20px;">
+        <div style="max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+            <a href="/" style="color: #222; text-decoration: none; font-weight: bold;">библиотека</a>
+            {% if current_user.is_authenticated %}
+            <div>
+                <span>{{ current_user.username }} ({{ role_names.get(current_user.role, current_user.role) }})</span>
+                <a href="{{ url_for('logout') }}" style="margin-left: 14px; color: #222;">выйти</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="max-width: 900px; margin: 20px auto; padding: 0 15px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div style="margin-bottom: 15px; padding: 10px; border: 1px solid #999; background: {{ '#eef7ee' if category == 'success' else '#fff8e1' }};">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

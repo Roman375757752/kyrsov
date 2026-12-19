@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="width: 300px; margin: 90px auto; padding: 20px; border: 1px solid #999; background: #fff;">
+    <h3 style="text-align: center; margin-top: 0;">вход</h3>
+    <form method="post">
+        <p>
+            <label>логин</label><br>
+            <input type="text" name="username" style="width: 100%; padding: 6px; box-sizing: border-box;" required>
+        </p>
+        <p>
+            <label>пароль</label><br>
+            <input type="password" name="password" style="width: 100%; padding: 6px; box-sizing: border-box;" required>
+        </p>
+        <button type="submit" style="width: 100%; padding: 7px; cursor: pointer;">войти</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="margin-bottom: 16px; padding: 10px 14px; border: 1px solid #999; background: #fff;">
+    {% if current_user.role == 'admin' %}
+        доступ: неограниченный (отчеты, выгрузка csv, читатели, пароли, таблица users_auth)
+    {% elif current_user.role == 'director' %}
+        доступ: ограниченный (только просмотр отчетов и выгрузка csv)
+    {% elif current_user.role == 'staff' %}
+        доступ: ограниченный (просмотр отчетов, добавление читателей и выдача паролей)
+    {% endif %}
+</div>
+
+<div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start;">
+    <div style="flex: 1; min-width: 300px; padding: 20px; border: 1px solid #999; background: #fff;">
+        <h3 style="margin-top: 0;">отчеты</h3>
+        <p>книг на руках: <b>{{ active_loans }}</b></p>
+
+        {% if current_user.role in ('admin', 'director') %}
+        <p>
+            <a href="{{ url_for('export_loans_csv') }}" style="display: inline-block; padding: 6px 10px; border: 1px solid #777; background: #f5f5f5; color: #222; text-decoration: none;">
+                скачать отчет (csv)
+            </a>
+        </p>
+        {% endif %}
+
+        <h4>книги на руках по читателям</h4>
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <th style="border: 1px solid #bbb; padding: 6px; text-align: left; background: #f5f5f5;">читатель</th>
+                <th style="border: 1px solid #bbb; padding: 6px; width: 60px; text-align: center; background: #f5f5f5;">шт.</th>
+            </tr>
+            {% for row in loans_by_reader %}
+            <tr>
+                <td style="border: 1px solid #bbb; padding: 6px;">{{ row[1] }} (№{{ row[0] }})</td>
+                <td style="border: 1px solid #bbb; padding: 6px; text-align: center;">{{ row[2] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h4>топ-5 книг</h4>
+        <table style="width: 100%; border-collapse: collapse;">
+            {% for book in top_books %}
+            <tr>
+                <td style="border: 1px solid #bbb; padding: 6px;">{{ book[0] }}</td>
+                <td style="border: 1px solid #bbb; padding: 6px; width: 50px; text-align: center;">{{ book[1] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h4>читатели по категориям</h4>
+        <table style="width: 100%; border-collapse: collapse;">
+            {% for cat in categories_stats %}
+            <tr>
+                <td style="border: 1px solid #bbb; padding: 6px;">{{ cat[0] }}</td>
+                <td style="border: 1px solid #bbb; padding: 6px; width: 50px; text-align: center;">{{ cat[1] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    {% if current_user.role in ('admin', 'staff') %}
+    <div style="flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 20px;">
+        <div style="padding: 20px; border: 1px solid #999; background: #fff;">
+            <h3 style="margin-top: 0;">пароль для читателя</h3>
+            <form action="{{ url_for('set_reader_password') }}" method="post">
+                <p>
+                    <label>читатель *</label><br>
+                    <select name="reader_id" style="width: 100%; padding: 6px; box-sizing: border-box;" required>
+                        {% for r in readers_list %}
+                        <option value="{{ r[0] }}">№{{ r[0] }} — {{ r[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </p>
+                <p>
+                    <label>новый пароль (если пусто — создастся сам)</label><br>
+                    <input type="text" name="new_password" style="width: 100%; padding: 6px; box-sizing: border-box;">
+                </p>
+                <button type="submit" style="width: 100%; padding: 7px; cursor: pointer;">создать / обновить пароль</button>
+            </form>
+        </div>
+
+        <div style="padding: 20px; border: 1px solid #999; background: #fff;">
+            <h3 style="margin-top: 0;">новый читатель</h3>
+            <form action="{{ url_for('add_reader') }}" method="post">
+                <p>
+                    <label>фамилия *</label><br>
+                    <input type="text" name="surname" style="width: 100%; padding: 6px; box-sizing: border-box;" required>
+                </p>
+                <p>
+                    <label>имя *</label><br>
+                    <input type="text" name="name" style="width: 100%; padding: 6px; box-sizing: border-box;" required>
+                </p>
+                <p>
+                    <label>отчество</label><br>
+                    <input type="text" name="patronymic" style="width: 100%; padding: 6px; box-sizing: border-box;">
+                </p>
+                <p>
+                    <label>дата рождения *</label><br>
+                    <input type="date" name="birth_date" style="width: 100%; padding: 6px; box-sizing: border-box;" required>
+                </p>
+                <p>
+                    <label>город *</label><br>
+                    <input type="text" name="city" style="width: 100%; padding: 6px; box-sizing: border-box;" required>
+                </p>
+                <p>
+                    <label>улица *</label><br>
+                    <input type="text" name="street" style="width: 100%; padding: 6px; box-sizing: border-box;" required>
+                </p>
+                <p>
+                    <label>дом *</label><br>
+                    <input type="text" name="house" style="width: 100%; padding: 6px; box-sizing: border-box;" required>
+                </p>
+                <p>
+                    <label>телефон</label><br>
+                    <input type="text" name="phone" style="width: 100%; padding: 6px; box-sizing: border-box;">
+                </p>
+                <p>
+                    <label>категория *</label><br>
+                    <select name="category_id" style="width: 100%; padding: 6px; box-sizing: border-box;" required>
+                        <option value="1">студент</option>
+                        <option value="2">школьник</option>
+                        <option value="3">пенсионер</option>
+                        <option value="4">работающий</option>
+                    </select>
+                </p>
+                <p>
+                    <label>доп. сведения</label><br>
+                    <textarea name="additional" rows="2" style="width: 100%; padding: 6px; box-sizing: border-box;"></textarea>
+                </p>
+                <button type="submit" style="width: 100%; padding: 7px; cursor: pointer;">добавить</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if current_user.role == 'admin' %}
+<div style="margin-top: 20px; padding: 20px; border: 1px solid #999; background: #fff;">
+    <h3 style="margin-top: 0;">учетные записи (public.users_auth)</h3>
+    <table style="width: 100%; border-collapse: collapse;">
+        <tr>
+            <th style="border: 1px solid #bbb; padding: 6px; background: #f5f5f5;">id</th>
+            <th style="border: 1px solid #bbb; padding: 6px; text-align: left; background: #f5f5f5;">логин</th>
+            <th style="border: 1px solid #bbb; padding: 6px; background: #f5f5f5;">роль</th>
+            <th style="border: 1px solid #bbb; padding: 6px; background: #f5f5f5;">linked_id</th>
+            <th style="border: 1px solid #bbb; padding: 6px; text-align: left; background: #f5f5f5;">хеш пароля</th>
+        </tr>
+        {% for u in auth_users %}
+        <tr>
+            <td style="border: 1px solid #bbb; padding: 6px; text-align: center;">{{ u.id }}</td>
+            <td style="border: 1px solid #bbb; padding: 6px;">{{ u.username }}</td>
+            <td style="border: 1px solid #bbb; padding: 6px; text-align: center;">{{ u.role }}</td>
+            <td style="border: 1px solid #bbb; padding: 6px; text-align: center;">{{ u.linked_id if u.linked_id is not none else '-' }}</td>
+            <td style="border: 1px solid #bbb; padding: 6px; font-size: 12px;">{{ u.password_hash[:28] }}...</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+{% endblock %}
